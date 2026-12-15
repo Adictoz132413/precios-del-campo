@@ -1,0 +1,65 @@
+# Robot gratis de GitHub: cada dia baja los precios, rearma las paginas y las publica.
+# Hora: 23:00 UTC = 6:00 p. m. en Colombia (5:00 p. m. en Ciudad de Mexico).
+# Si el DANE falla, no se publica nada ese dia y la web sigue con los precios de ayer.
+name: Actualizar precios
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bajar precios de Colombia (DANE-SIPSA)
+        run: python tools/datos.py
+
+      # Mexico es una prueba: si falla, ese dia se publica solo Colombia.
+      - name: Bajar precios de Mexico (SNIIM)
+        run: python tools/datos_mx.py || echo "::warning::El SNIIM no respondio; hoy no se publica Mexico"
+
+      - name: Armar las paginas
+        run: python tools/build.py
+
+      - name: Juntar lo que se publica
+        run: |
+          mkdir _sitio
+          rsync -a --exclude tools --exclude .github --exclude .claude --exclude .git --exclude .gitignore --exclude _sitio ./ _sitio/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+
+      - id: publicar
+        uses: actions/deploy-pages@v4
+
+      # GitHub apaga los robots diarios de un repositorio sin cambios en 60 dias.
+      # Esta nota de una linea cuenta como cambio y lo mantiene encendido.
+      - name: Anotar la actualizacion
+        run: |
+          echo "Ultima actualizacion: $(date -u +'%Y-%m-%d %H:%M UTC')" > tools/ultima-actualizacion.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/ultima-actualizacion.txt
+          git commit -m "Precios del $(date -u +%F)" || echo "sin cambios"
+          git push || echo "::warning::no se pudo guardar la nota"

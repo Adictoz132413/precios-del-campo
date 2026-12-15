@@ -1,0 +1,18 @@
+# Datos: el robot los baja de nuevo cada dia
+tools/cache/
+__pycache__/
+
+# Ajustes locales de Claude
+.claude/
+
+# Paginas generadas por tools/build.py (el robot las rearma cada dia)
+/index.html
+/precio/
+/productos/
+/plazas/
+/mx/
+/lib/
+/robots.txt
+/sitemap.xml
+_sitio/
+_publicar/
