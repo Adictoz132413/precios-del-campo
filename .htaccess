@@ -80,6 +80,9 @@
   AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml font/woff font/woff2
 </IfModule>
 
+# ----- No mostrar la carpeta .git (Hostinger publica la web desde GitHub) -----
+RedirectMatch 404 /\.git
+
 # ----- HTTPS redirect (uncomment if your domain has SSL) -----
 # <IfModule mod_rewrite.c>
 #   RewriteEngine On

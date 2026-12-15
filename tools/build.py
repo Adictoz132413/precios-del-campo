@@ -9,6 +9,7 @@ Uso (desde la carpeta del proyecto):
 """
 import html
 import json
+import os
 import shutil
 import sys
 from datetime import date, timedelta
@@ -24,7 +25,9 @@ CACHE = RAIZ / "datos"                # lo dejan tools/datos.py y tools/datos_mx
 
 MARCA = "Precios del Campo"      # nombre provisional
 VERSION = "20261214"             # subir en cada publicacion (rompe la cache)
-DOMINIO = ""                     # ej. "https://midominio.com" (sin barra final). Vacio = sin canonical ni sitemap.
+# ej. "https://midominio.com". Vacio = sin canonical ni sitemap.
+# En GitHub se pone como variable del repositorio (gh variable set DOMINIO), sin tocar el codigo.
+DOMINIO = os.environ.get("DOMINIO", "").strip().rstrip("/")
 
 # Lo unico que cambia de un pais a otro: la fuente, las palabras y las unidades.
 PAISES = {

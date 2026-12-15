@@ -1,5 +1,8 @@
 # Publica la web cada vez que llegan precios nuevos a la carpeta datos.
 # Los precios los sube el PC (tools/actualizar.ps1), porque el DANE no responde a los servidores de GitHub.
+# Publica en dos sitios:
+#   - GitHub Pages (adictoz132413.github.io/precios-del-campo)
+#   - la rama "sitio" con la web ya armada, que Hostinger recoge sola al cambiar.
 name: Publicar web
 
 on:
@@ -8,7 +11,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -23,6 +26,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
+    env:
+      # Dominio propio (ej. https://midominio.com). Se pone con: gh variable set DOMINIO
+      DOMINIO: ${{ vars.DOMINIO }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,3 +50,23 @@ jobs:
 
       - id: publicar
         uses: actions/deploy-pages@v4
+
+      - name: Guardar la web armada en la rama sitio (para Hostinger)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          remoto="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remoto" sitio > /dev/null; then
+            git clone --quiet --depth 1 --branch sitio "$remoto" _rama
+          else
+            mkdir _rama
+            git -C _rama init -q -b sitio
+            git -C _rama remote add origin "$remoto"
+          fi
+          rsync -a --delete --exclude .git _sitio/ _rama/
+          cd _rama
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Web del $(date -u +%F)" || { echo "sin cambios"; exit 0; }
+          git push -q origin sitio
