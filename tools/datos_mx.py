@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PRUEBA de otro pais: precios de las centrales de abasto de Mexico (SNIIM, Secretaria de Economia).
-Deja el resumen en tools/cache/precios-mx.json con la misma forma que el de Colombia.
+Deja el resumen en datos/precios-mx.json con la misma forma que el de Colombia.
 
 Uso (desde la carpeta del proyecto):
     python tools/datos_mx.py
@@ -22,7 +22,7 @@ except Exception:
     pass
 
 RAIZ = Path(__file__).resolve().parent.parent
-CACHE = RAIZ / "tools" / "cache"
+CACHE = RAIZ / "datos"                # resumen pequeno que se sube a GitHub
 URL = ("http://www.economia-sniim.gob.mx/NUEVO/Consultas/MercadosNacionales/PreciosDeMercado/Agricolas/"
        "ResultadosConsultaFechaFrutasYHortalizas.aspx")
 TRAMOS = 3               # consultas por producto

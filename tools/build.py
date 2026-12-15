@@ -20,7 +20,7 @@ except Exception:
     pass
 
 RAIZ = Path(__file__).resolve().parent.parent
-CACHE = RAIZ / "tools" / "cache"
+CACHE = RAIZ / "datos"                # lo dejan tools/datos.py y tools/datos_mx.py
 
 MARCA = "Precios del Campo"      # nombre provisional
 VERSION = "20261214"             # subir en cada publicacion (rompe la cache)
@@ -704,7 +704,7 @@ def main():
     for v in PAISES.values():
         v["listo"] = (CACHE / v["cache"]).exists()
     if not PAISES["co"]["listo"]:
-        sys.exit("Falta tools/cache/precios.json. Ejecuta antes: python tools/datos.py")
+        sys.exit("Falta datos/precios.json. Ejecuta antes: python tools/datos.py")
     todas = {}
     for v in PAISES.values():
         if v["listo"]:

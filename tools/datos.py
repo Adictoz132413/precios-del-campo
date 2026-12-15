@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 Baja los precios mayoristas del SIPSA (DANE) y los deja resumidos en
-tools/cache/precios.json para que build.py arme las paginas.
+datos/precios.json para que build.py arme las paginas.
+Ojo: el servidor del DANE no responde a los servidores de GitHub; esto se ejecuta en el PC (tools/actualizar.ps1).
 
 Uso (desde la carpeta del proyecto):
     python tools/datos.py                 # baja del DANE (unos 300 MB, 1 minuto)
@@ -25,7 +26,8 @@ except Exception:
     pass
 
 RAIZ = Path(__file__).resolve().parent.parent
-CACHE = RAIZ / "tools" / "cache"
+CACHE = RAIZ / "tools" / "cache"      # descarga grande (no se sube)
+DATOS = RAIZ / "datos"                # resumen pequeno que se sube a GitHub
 URL = "https://appweb.dane.gov.co/sipsaWS/SrvSipsaUpraBeanService"
 DIAS_HISTORIA = 420      # cuanto pasado guardamos (para comparar con hace un anio)
 DIAS_VIVA = 21           # una plaza o un precio sin datos en estos dias no se publica
@@ -165,7 +167,8 @@ def main():
         "plazas": plazas_vivas,
         "series": salida_series,
     }
-    destino = CACHE / "precios.json"
+    DATOS.mkdir(parents=True, exist_ok=True)
+    destino = DATOS / "precios.json"
     destino.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(f"Filas del DANE: {total}; recientes: {len(filas)}; ultima fecha: {ultima}")
